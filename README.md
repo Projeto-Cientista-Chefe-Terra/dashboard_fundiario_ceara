@@ -121,6 +121,7 @@ lidos de `../terraGeoDataMiniServer/datasets` (outra pasta com `--datasets`).
 | `DATA_SERVICE_URL` | Endereço do miniserver, sem `/api`. Padrão: `http://localhost:8000` |
 | `JWT_SECRET` | Segredo compartilhado com o miniserver. Em produção vem do ambiente; no desenvolvimento pode ficar no `.streamlit/secrets.toml` |
 | `CARTO_API_KEY` | Chave dos basemaps da CARTO (ver seção acima) |
+| `TERRACE_VERSAO` | Versão mostrada na página Sobre. O `publish-docker.sh` grava a tag da imagem na construção; sem a variável, vale o `__version__` de `modules/__init__.py` |
 
 A imagem Docker não inclui o `.streamlit/secrets.toml`. A troca anual dos
 segredos está descrita em [`doc/rotacao_segredos.md`](doc/rotacao_segredos.md).

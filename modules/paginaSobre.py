@@ -3,8 +3,12 @@
 
 import streamlit as st
 
+from modules import config
+from modules.privacidade import escaparHtml
+
 
 def renderizar() -> None:
+    versao = escaparHtml(config.obterVersaoPlataforma())
     st.markdown(
         """
         <div class="minha-div">
@@ -15,7 +19,7 @@ def renderizar() -> None:
     )
     with st.container():
         st.html("""<div class="teste"></div>""")
-        st.html("""
+        st.html(f"""
                 <div class="container-estilizado2">
                 <h4>O projeto Terra.Ce</h4>
                 <p> 
@@ -25,6 +29,7 @@ def renderizar() -> None:
                   Este software faz parte das ações realizadas no âmbito do projeto 
                   <strong>Cientista Chefe Terra  de Governança Fundiária e Ambiental</strong>, parceria entre o IDACE, a Universidade Federal do Ceará (UFC) e a Fundação Cearense de Apoio ao Desenvolvimento Científico e Tecnológico (Funcap).
                 </p>
+                <p style='padding-top: 5px;'><strong>Plataforma Terra.Ce Versão {versao}</strong></p>
                 <p style='padding-top: 5px;'> <i>Coordenadora Geral </br> Maria Inês Escobar da Costa Casimiro </i></p>
                 </div>
                 """)

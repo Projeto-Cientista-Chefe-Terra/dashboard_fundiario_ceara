@@ -34,8 +34,15 @@ if ! podman login --get-login docker.io >/dev/null 2>&1; then
   exit 1
 fi
 
+# A página Sobre mostra a tag da imagem. Avisa se ela não bate com o código.
+VERSAO_CODIGO=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' modules/__init__.py)
+if [ "$VERSAO_CODIGO" != "$VERSION" ]; then
+  echo "Aviso: modules/__init__.py está na versão $VERSAO_CODIGO, mas a imagem será $VERSION (a página Sobre mostra $VERSION)." >&2
+fi
+
 echo "==> Build: $IMAGE:$VERSION"
-podman build --format docker -f Dockerfile.dfundce -t "$IMAGE:$VERSION" -t "$IMAGE:latest" .
+podman build --format docker -f Dockerfile.dfundce --build-arg TERRACE_VERSAO="$VERSION" \
+  -t "$IMAGE:$VERSION" -t "$IMAGE:latest" .
 
 echo "==> Push: $IMAGE:$VERSION"
 podman push "$IMAGE:$VERSION"

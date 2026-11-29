@@ -33,6 +33,11 @@ RUN useradd --create-home --uid 10001 terra
 COPY --chown=terra:terra . .
 USER terra
 
+# Versão mostrada na página Sobre. O publish-docker.sh passa a tag da imagem
+# (--build-arg TERRACE_VERSAO=1.3.0); vazia, vale o __version__ de modules/__init__.py.
+ARG TERRACE_VERSAO=
+ENV TERRACE_VERSAO=${TERRACE_VERSAO}
+
 EXPOSE 8501
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

@@ -101,6 +101,21 @@ def test_inicioMostraATecnologiaDaInformacaoNaEquipeIdace(miniserverSimulado):
     assert "Tecnologia da Informação" in html and "Marcos Albano" in html
 
 
+def test_sobreMostraAVersaoDaPlataforma(miniserverSimulado, monkeypatch):
+    monkeypatch.setenv(config.VARIAVEL_VERSAO, "7.7.7")
+    at = _novoApp("sobre")
+    at.run()
+    assert "Plataforma Terra.Ce Versão 7.7.7" in _htmlDaPagina(at)
+
+
+def test_sobreEscapaAVersao(miniserverSimulado, monkeypatch):
+    monkeypatch.setenv(config.VARIAVEL_VERSAO, "<b>1.0</b>")
+    at = _novoApp("sobre")
+    at.run()
+    html = _htmlDaPagina(at)
+    assert "<b>1.0</b>" not in html and "&lt;b&gt;1.0&lt;/b&gt;" in html
+
+
 def test_concentracaoTemOLinkDaMetodologiaQueAbreAExplicacao(miniserverSimulado):
     at = _novoApp("concentracaoFundiaria")
     at.run()
