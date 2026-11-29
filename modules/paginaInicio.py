@@ -10,10 +10,10 @@ def renderizar() -> None:
         st.markdown(
             """
             <div class="minha-div">
-                <img src="https://i.imgur.com/6Hk77Gg.png" alt="Imagem do IDACE">
+                <img src="https://i.imgur.com/6Hk77Gg.png" referrerpolicy="no-referrer" alt="Imagem do IDACE">
             </div>
             <div class="minha-div">
-                <img src="https://i.imgur.com/N1Ymd3d.png" alt="Imagem do IDACE">
+                <img src="https://i.imgur.com/N1Ymd3d.png" referrerpolicy="no-referrer" alt="Imagem do IDACE">
             </div>
             """,
             unsafe_allow_html=True
