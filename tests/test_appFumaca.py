@@ -99,3 +99,13 @@ def test_inicioMostraATecnologiaDaInformacaoNaEquipeIdace(miniserverSimulado):
     at.run()
     html = _htmlDaPagina(at)
     assert "Tecnologia da Informação" in html and "Marcos Albano" in html
+
+
+def test_concentracaoTemOLinkDaMetodologiaQueAbreAExplicacao(miniserverSimulado):
+    at = _novoApp("concentracaoFundiaria")
+    at.run()
+    link = at.button(key="metodologiaGini")
+    assert link.label == "Metodologia Adotada"
+    link.click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("Fórmula" in m.value for m in at.markdown)
