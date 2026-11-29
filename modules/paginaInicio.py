@@ -53,6 +53,9 @@ def renderizar() -> None:
                 
                 <span class="titulo">Ouvidoria </span>
                 <span class="subtitulo">Domingos Rocha</span>
+
+                <span class="titulo">Tecnologia da Informação</span>
+                <span class="subtitulo">Marcos Albano</span>
             </div>
             
             <!-- Terceira Seção (Imagem como link) -->

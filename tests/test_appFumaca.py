@@ -88,3 +88,14 @@ def test_cssDoMenuDestacaAPaginaAtiva():
     css = navegacao.cssDoMenu("sobre")
     assert ".st-key-menu-sobre button" in css
     assert navegacao.COR_BOTAO_ATIVO in css
+
+
+def _htmlDaPagina(at):
+    return " ".join(str(e.proto) for e in at.get("html"))
+
+
+def test_inicioMostraATecnologiaDaInformacaoNaEquipeIdace(miniserverSimulado):
+    at = _novoApp("inicio")
+    at.run()
+    html = _htmlDaPagina(at)
+    assert "Tecnologia da Informação" in html and "Marcos Albano" in html
