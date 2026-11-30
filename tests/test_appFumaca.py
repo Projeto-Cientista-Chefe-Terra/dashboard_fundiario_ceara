@@ -88,3 +88,39 @@ def test_cssDoMenuDestacaAPaginaAtiva():
     css = navegacao.cssDoMenu("sobre")
     assert ".st-key-menu-sobre button" in css
     assert navegacao.COR_BOTAO_ATIVO in css
+
+
+def _htmlDaPagina(at):
+    return " ".join(str(e.proto) for e in at.get("html"))
+
+
+def test_inicioMostraATecnologiaDaInformacaoNaEquipeIdace(miniserverSimulado):
+    at = _novoApp("inicio")
+    at.run()
+    html = _htmlDaPagina(at)
+    assert "Tecnologia da Informação" in html and "Marcos Albano" in html
+
+
+def test_sobreMostraAVersaoDaPlataforma(miniserverSimulado, monkeypatch):
+    monkeypatch.setenv(config.VARIAVEL_VERSAO, "7.7.7")
+    at = _novoApp("sobre")
+    at.run()
+    assert "Plataforma Terra.Ce Versão 7.7.7" in _htmlDaPagina(at)
+
+
+def test_sobreEscapaAVersao(miniserverSimulado, monkeypatch):
+    monkeypatch.setenv(config.VARIAVEL_VERSAO, "<b>1.0</b>")
+    at = _novoApp("sobre")
+    at.run()
+    html = _htmlDaPagina(at)
+    assert "<b>1.0</b>" not in html and "&lt;b&gt;1.0&lt;/b&gt;" in html
+
+
+def test_concentracaoTemOLinkDaMetodologiaQueAbreAExplicacao(miniserverSimulado):
+    at = _novoApp("concentracaoFundiaria")
+    at.run()
+    link = at.button(key="metodologiaGini")
+    assert link.label == "Metodologia Adotada"
+    link.click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("Fórmula" in m.value for m in at.markdown)

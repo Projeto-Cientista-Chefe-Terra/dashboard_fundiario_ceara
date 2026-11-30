@@ -36,6 +36,11 @@ DATA_SERVICE_URL = os.environ.get("DATA_SERVICE_URL", "http://localhost:8000").r
 
 _JWT_SECRET_DO_AMBIENTE = os.environ.get("JWT_SECRET")
 
+# Versão mostrada na página Sobre. A imagem Docker recebe esta variável na construção
+# (o publish-docker.sh passa a tag com --build-arg); sem ela, vale modules.__version__.
+# O config.toml não serve: o Streamlit recusa chaves que não são dele.
+VARIAVEL_VERSAO = "TERRACE_VERSAO"
+
 
 class ErroConfiguracao(RuntimeError):
     """Configuração obrigatória ausente."""
@@ -63,3 +68,10 @@ def obterSegredoJwt() -> str:
         "JWT_SECRET não configurado. Defina a variável de ambiente JWT_SECRET "
         "ou a chave JWT_SECRET em .streamlit/secrets.toml."
     )
+
+
+def obterVersaoPlataforma() -> str:
+    """Versão da plataforma: a variável ``TERRACE_VERSAO``, se definida, ou ``modules.__version__``."""
+    from modules import __version__  # importado aqui: o pacote define __version__ depois de importar este módulo
+
+    return _normalizar(os.environ.get(VARIAVEL_VERSAO)) or __version__

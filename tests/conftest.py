@@ -9,13 +9,18 @@
 """
 import os
 import re
+from datetime import datetime, timedelta
 
 os.environ.setdefault("JWT_SECRET", "segredo-de-teste-com-mais-de-32-bytes-0123456789")
+# A ferramenta de pesquisadores fica fechada, exceto nos testes que definem o segredo.
+os.environ.pop("PESQUISA_SECRET", None)
+os.environ.pop("PESQUISA_TOKENS_REVOGADOS", None)
 
+import jwt  # noqa: E402
 import pytest  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from modules import apiCliente, config, repositorio  # noqa: E402
+from modules import acessoPesquisa, apiCliente, config, repositorio  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -161,6 +166,19 @@ def criarResponderApi(lotes=None):
         return {"detail": "não encontrado"}
 
     return responder
+
+
+SEGREDO_PESQUISA = "segredo-da-ferramenta-de-pesquisa-com-32-ou-mais"
+
+
+def tokenDePesquisa(pesquisador="Maria Souza (UFC)", dias=30, segredo=SEGREDO_PESQUISA):
+    """Token de pesquisador válido por ``dias`` a partir de agora (negativo: já expirado)."""
+    agora = datetime.now(acessoPesquisa.FUSO)
+    if dias < 0:
+        claims = {"sub": pesquisador, "exp": int((agora + timedelta(days=dias)).timestamp()), "jti": "expirado",
+                  "aud": acessoPesquisa.AUDIENCIA, "iss": acessoPesquisa.EMISSOR}
+        return jwt.encode(claims, segredo, algorithm=acessoPesquisa.ALGORITMO)
+    return acessoPesquisa.gerarToken(pesquisador, agora + timedelta(days=dias), segredo)[0]
 
 
 def url(endpoint):

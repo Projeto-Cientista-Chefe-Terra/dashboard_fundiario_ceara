@@ -1,5 +1,8 @@
 # modules/paginaExportarQgis.py
-"""Página Exportar para o QGIS: pacote com os lotes e os limites municipais de um recorte.
+"""Exportação para o QGIS: pacote com os lotes e os limites municipais de um recorte.
+
+Fica fora do menu: só abre pela ferramenta de pesquisadores (``ferramentaPesquisa``),
+depois da conferência do token.
 
 O recorte pode ser um município, uma região administrativa ou o estado. O
 pacote é montado por ``exportacaoQgis`` com os dados da API do miniserver: os
@@ -10,6 +13,8 @@ municipais, simplificados como no resto do dashboard. Só as colunas de
 Cada pacote fica em cache, pela versão dos dados, e é compartilhado entre as
 sessões. O do estado leva cerca de um minuto para ser montado na primeira vez.
 """
+
+from collections.abc import Callable
 
 import geopandas as gpd
 import pandas as pd
@@ -82,7 +87,7 @@ def formatarVersao(versao: str) -> str:
 
 def textoOrigem(versao: str) -> str:
     return (
-        "  Dashboard Fundiário do Ceará, página Exportar para o QGIS, com os dados da API do\n"
+        "  Dashboard Fundiário do Ceará, exportação para o QGIS, com os dados da API do\n"
         f"  terraGeoDataMiniServer (carga de dados: {formatarVersao(versao)}). A geometria dos\n"
         "  lotes é a da base, sem simplificação. Os limites municipais vêm simplificados pela\n"
         "  API, com tolerância de 0,001 grau (cerca de 100 m)."
@@ -98,7 +103,8 @@ def gerarPacote(tipo: str, regiao: str | None, municipio: str | None, versao: st
     return f"{recorte.pasta}.zip", exportacaoQgis.gerarZip(recorte, lotes, limites, textoOrigem(versao))
 
 
-def renderizar() -> None:
+def renderizar(aoPedir: Callable[[tuple], None] | None = None) -> None:
+    """Formulário do recorte e download. ``aoPedir`` recebe cada pedido novo (para o log da ferramenta)."""
     try:
         regioes = repositorio.carregarRegioes()
     except ErroApi:
@@ -137,6 +143,8 @@ def renderizar() -> None:
         pedido = (tipo, regiao, municipio)
         if st.button("Gerar arquivos para o QGIS", icon=":material/map:", type="primary"):
             st.session_state[CHAVE_PEDIDO] = pedido
+            if aoPedir:
+                aoPedir(pedido)
         if st.session_state.get(CHAVE_PEDIDO) != pedido:
             return
         try:

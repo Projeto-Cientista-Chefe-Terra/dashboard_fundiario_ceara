@@ -241,6 +241,68 @@ def _descartarClique(identidade: str) -> None:
     st.session_state[CHAVE_CLIQUE_DESCARTADO] = identidade
 
 
+def textoMetodologia() -> str:
+    """Explicação do cálculo, montada a partir das funções e constantes desta página."""
+    return rf"""
+**O que o índice mede.** O Índice de Gini mede a desigualdade na distribuição da área entre os
+proprietários. Ele vai de 0 a 1: vale 0 quando todos os proprietários têm a mesma área e se aproxima de 1
+quando poucos proprietários concentram quase toda a área. O percentual mostrado abaixo do gráfico é o
+mesmo índice multiplicado por 100.
+
+**Área por proprietário.** O cálculo não usa cada lote isoladamente: as áreas, em hectares, de todos os
+lotes de um mesmo proprietário são somadas.
+
+- No **Gini de um município**, entram só os lotes daquele município.
+- No **Gini do Estado**, as áreas de cada proprietário são somadas em todo o Ceará. Quem tem lotes em
+  vários municípios conta uma vez só.
+
+**Fórmula.** Com as áreas dos $n$ proprietários em ordem crescente, $x_1 \le x_2 \le \dots \le x_n$:
+
+$$
+G = \frac{{2 \sum_{{i=1}}^{{n}} i\,x_i}}{{n \sum_{{i=1}}^{{n}} x_i}} - \frac{{n+1}}{{n}}
+$$
+
+**Identificação do proprietário.** Os lotes de pessoa física são agrupados pelo CPF do proprietário:
+pessoas diferentes com o mesmo nome contam separadamente, e grafias diferentes do nome de uma mesma
+pessoa contam juntas. Lotes sem CPF válido, e os de pessoa jurídica ou de ente público, são agrupados
+pelo nome, sem acentos e sem diferença entre maiúsculas e minúsculas. Para proteger os dados pessoais
+(LGPD), o CPF é usado só na preparação dos dados: o painel recebe apenas um código por proprietário
+(pseudônimo), e nenhum nome ou CPF de pessoa física é usado no cálculo nem exibido.
+
+**O que fica fora do cálculo.**
+
+- Lotes sem nome de proprietário.
+- Proprietários cuja área somada é zero ou não informada.
+- Lotes sem poligonal, que não fazem parte da malha fundiária do sistema.
+
+**Municípios com menos de {LIMITE_MINIMO_IMOVEIS} lotes.** Com poucos lotes, o índice fica instável e pouco
+representativo. Por isso, municípios com menos de {LIMITE_MINIMO_IMOVEIS} lotes (contando todos os lotes do
+município, com ou sem proprietário informado) aparecem em amarelo no mapa, sem faixa de Gini. O valor
+continua na tabela e ao clicar no município, mas deve ser lido com cautela. Os lotes desses municípios
+entram normalmente no Gini do Estado.
+
+**Faixas de cor do mapa.** Até 0,700; de 0,701 a 0,800; de 0,801 a 0,850; de 0,851 a 0,900; acima de
+0,900. Em cinza, os municípios sem dados para o cálculo.
+
+**Limitações.**
+
+- Nos lotes sem CPF válido, o agrupamento depende da grafia do nome.
+- O índice reflete apenas os lotes cadastrados no IDACE; áreas ainda não cadastradas não entram.
+"""
+
+
+@st.dialog("Metodologia do Índice de Gini", width="large")
+def _mostrarMetodologia() -> None:
+    st.markdown(textoMetodologia())
+
+
+@st.fragment
+def _linkMetodologia() -> None:
+    """Botão com cara de link. Roda como fragmento: abrir a explicação não reconstrói o mapa."""
+    if st.button("Metodologia Adotada", key="metodologiaGini", type="tertiary", icon=":material/info:", width="stretch"):
+        _mostrarMetodologia()
+
+
 @st.fragment
 def _tabelaPorRegiao(giniPorMunicipio: pd.DataFrame) -> None:
     """Tabela por região. Roda como fragmento: trocar a região não reconstrói o mapa."""
@@ -299,12 +361,14 @@ def renderizar() -> None:
                 unsafe_allow_html=True,
             )
             st.markdown(gerarGraficoCircular(float(linha["gini_area"].iloc[0]), 150), unsafe_allow_html=True)
+            _linkMetodologia()
             st.button(
                 "Mostrar Gini Estadual Completo", key="mostrarGiniEstadual", width="stretch",
                 on_click=_descartarClique, args=(clique["identidade"],),
             )
         else:
             st.markdown(gerarGraficoCircular(giniEstadual, 180), unsafe_allow_html=True)
+            _linkMetodologia()
 
         paragrafoInformativo(
             "As cores indicam faixas de desigualdade, e o usuário pode clicar "

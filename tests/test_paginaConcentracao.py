@@ -143,3 +143,18 @@ def test_giniEstadualUsaOPseudonimoEntreMunicipios():
         "area": [10.0, 30.0],
     }))
     assert pc.calcularGiniEstadual(base) == pytest.approx(0.0)
+
+
+def test_metodologiaExplicaFormulaExclusoesELimiteDeLotes():
+    texto = pc.textoMetodologia()
+    assert r"\frac{2 \sum_{i=1}^{n} i\,x_i}{n \sum_{i=1}^{n} x_i} - \frac{n+1}{n}" in texto
+    assert f"menos de {pc.LIMITE_MINIMO_IMOVEIS} lotes" in texto
+    assert "sem nome de proprietário" in texto
+    assert "Gini do Estado" in texto
+
+
+def test_metodologiaDizQueOProprietarioEIdentificadoPeloCpf():
+    texto = pc.textoMetodologia()
+    assert "agrupados pelo CPF" in texto
+    assert "sem CPF válido" in texto
+    assert "mesmo nome contam como um só" not in texto

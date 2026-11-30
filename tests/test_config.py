@@ -48,3 +48,19 @@ def test_urlPadraoDoMiniserverNaoTemPrefixoApi():
 
 def test_ttlDosDadosEDeUmDia():
     assert config.TTL_DADOS == 24 * 60 * 60
+
+
+def test_versaoDaPlataformaVemDaVariavelDeAmbiente(monkeypatch):
+    monkeypatch.setenv(config.VARIAVEL_VERSAO, " 9.9.9 ")
+    assert config.obterVersaoPlataforma() == "9.9.9"
+
+
+@pytest.mark.parametrize("valor", [None, "", "   "])
+def test_semVariavelAVersaoEADoPacote(monkeypatch, valor):
+    import modules
+
+    if valor is None:
+        monkeypatch.delenv(config.VARIAVEL_VERSAO, raising=False)
+    else:
+        monkeypatch.setenv(config.VARIAVEL_VERSAO, valor)
+    assert config.obterVersaoPlataforma() == modules.__version__

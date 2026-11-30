@@ -64,6 +64,9 @@ services:
       # API key dos basemaps raster da CARTO. Se ficar vazia, o dashboard
       # usa OpenStreetMap como camada base em vez de exibir a marca d'agua.
       - CARTO_API_KEY=${CARTO_API_KEY}
+      # Ferramenta de pesquisadores (/paineis/?pesquisa). Vazio: fechada.
+      - PESQUISA_SECRET=${PESQUISA_SECRET:-}
+      - PESQUISA_TOKENS_REVOGADOS=${PESQUISA_TOKENS_REVOGADOS:-}
     ports:
       - "8501:8501"
     networks:
