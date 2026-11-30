@@ -32,11 +32,13 @@ Faça uma vez, antes da primeira rotação.
 
    Gere um valor para `JWT_SECRET` e outro para `POSTGRES_PASSWORD`.
 
-2. **Troque a senha dentro do Postgres.** A variável `POSTGRES_PASSWORD` só vale na criação do banco. Com o banco já criado, a troca é feita por SQL:
+2. **Troque a senha dentro do Postgres.** A variável `POSTGRES_PASSWORD` só vale na criação do banco. Com o banco já criado, a troca é feita por SQL. No Portainer, abra *Containers → terrace-postgres → Console* (`/bin/bash`, *Connect*) e rode:
 
    ```bash
-   docker exec -it terrace-postgres psql -U terra -d geodata -c "ALTER USER terra WITH PASSWORD 'NOVA_SENHA';"
+   psql -U terra -d geodata
    ```
+
+   Dentro do `psql`, digite `\password terra`, cole a senha nova duas vezes e saia com `\q`. A senha não fica no histórico do shell. Faça isso logo antes do passo 3: entre os dois, o miniserver não consegue abrir conexões novas.
 
 3. **Atualize as variáveis da stack** no Portainer: `JWT_SECRET` e `POSTGRES_PASSWORD`, sem aspas.
 
