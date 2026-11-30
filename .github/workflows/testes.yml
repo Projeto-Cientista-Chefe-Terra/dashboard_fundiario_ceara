@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   testes:
-    runs-on: ubuntu-latest
+    # O ubuntu-latest (26.04) não tem o Python 3.13.11 do .python-version e da imagem.
+    runs-on: ubuntu-24.04
     env:
       CI: "true"
       # Segredo só de teste; o miniserver é simulado pelo requests_mock.
