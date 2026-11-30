@@ -5,9 +5,9 @@ import zipfile
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from modules import exportacaoQgis, navegacao
+from modules import acessoPesquisa, exportacaoQgis, ferramentaPesquisa
 from modules import paginaExportarQgis as pe
-from tests.conftest import criarLote, geojsonLotes
+from tests.conftest import SEGREDO_PESQUISA, criarLote, geojsonLotes, tokenDePesquisa
 
 
 def conteudoDoZip(conteudo):
@@ -58,9 +58,11 @@ def test_regiaoForaDaTabelaViraErroDeRecorte():
         pe.montarRecorte(pe.RECORTE_REGIAO, "Regiao Teste", None)
 
 
-def test_botaoGeraOPacoteParaDownload(miniserverSimulado):
+def test_botaoGeraOPacoteParaDownload(miniserverSimulado, monkeypatch):
+    monkeypatch.setenv(acessoPesquisa.VARIAVEL_SEGREDO, SEGREDO_PESQUISA)
     at = AppTest.from_file("app.py", default_timeout=60)
-    at.session_state[navegacao.CHAVE_SESSAO] = "exportarQgis"
+    at.query_params[ferramentaPesquisa.PARAMETRO_URL] = ""
+    at.session_state[ferramentaPesquisa.CHAVE_TOKEN] = tokenDePesquisa()
     at.run()
     assert not chamadasGeojson(miniserverSimulado)  # nada é montado antes do clique
     [botao] = [b for b in at.button if b.label == "Gerar arquivos para o QGIS"]

@@ -11,6 +11,10 @@ A primeira rotação deve acontecer logo depois da migração descrita abaixo, p
 | `JWT_SECRET` | dashboard (`dfundce`) e miniserver (`tgdmserver`), com o mesmo valor | variável da stack no Portainer |
 | `POSTGRES_PASSWORD` | Postgres e miniserver | variável da stack no Portainer |
 | `CARTO_API_KEY` | dashboard | variável de ambiente do `dfundce` no Portainer |
+| `PESQUISA_SECRET` | dashboard, para assinar e conferir os tokens de pesquisadores | variável da stack no Portainer |
+
+Trocar o `PESQUISA_SECRET` invalida todos os tokens de pesquisadores em vigor: gere
+tokens novos para quem ainda deve ter acesso (veja o `README.md` do dashboard).
 
 No Portainer, cole sempre os valores **sem aspas**.
 

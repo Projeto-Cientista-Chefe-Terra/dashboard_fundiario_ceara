@@ -79,15 +79,38 @@ ativa. O resto fica em `modules/`:
 | `componentesUi.py` | Trechos de interface repetidos entre páginas |
 | `navegacao.py` | Tabela de páginas e menu lateral |
 | `exportacaoQgis.py` | Pacote para o QGIS: shapefiles, estilos, projeto e README |
+| `acessoPesquisa.py` | Tokens de pesquisadores: geração (linha de comando) e conferência |
+| `ferramentaPesquisa.py` | Ferramenta de pesquisadores (`?pesquisa`): pede o token e abre a exportação |
 | `pagina*.py` | Uma página do dashboard por módulo |
 
 Os dados são recarregados do miniserver a cada 24 horas (`config.TTL_DADOS`).
 O miniserver recebe a carga nova uma vez por mês.
 
-## Exportação para o QGIS
+## Exportação para o QGIS (ferramenta de pesquisadores)
 
-A página **Exportar para o QGIS** gera um `.zip` com os lotes de um município,
-de uma região administrativa ou do estado, para abrir no QGIS:
+A exportação para o QGIS não fica no menu. É uma ferramenta de acesso restrito a
+pesquisadores, aberta pelo endereço do dashboard com `?pesquisa`
+(<https://terrace.virtual.ufc.br/paineis/?pesquisa>) e liberada só com um token
+de acesso, que tem nome do pesquisador e data de expiração. Sem `PESQUISA_SECRET`
+no ambiente, a ferramenta fica fechada.
+
+O token é gerado manualmente, onde o `PESQUISA_SECRET` estiver definido: no
+console do container do dashboard pelo Portainer (*Containers → terrace-dashboard
+→ Console*, `/bin/bash`) ou no seu computador, com o valor da stack:
+
+```bash
+python -m modules.acessoPesquisa --pesquisador "Maria Souza (UFC)" --ate 2027-03-31
+python -m modules.acessoPesquisa --pesquisador "Maria Souza (UFC)" --dias 90
+```
+
+O token vale até as 23:59 do último dia, no horário de Fortaleza. O comando mostra
+também o identificador do token: para revogar um token antes do prazo, acrescente
+o identificador a `PESQUISA_TOKENS_REVOGADOS` (separados por vírgula) e atualize
+a stack. Trocar o `PESQUISA_SECRET` revoga todos de uma vez. Cada entrada e cada
+pacote pedido aparecem no log do container, em linhas que começam com `[pesquisa]`.
+
+A ferramenta gera um `.zip` com os lotes de um município, de uma região
+administrativa ou do estado, para abrir no QGIS:
 
 - `<nome>_lotes.shp`: os lotes, coloridos pela categoria de tamanho em módulos
   fiscais, com as mesmas cores do dashboard;
@@ -121,6 +144,8 @@ lidos de `../terraGeoDataMiniServer/datasets` (outra pasta com `--datasets`).
 | `DATA_SERVICE_URL` | Endereço do miniserver, sem `/api`. Padrão: `http://localhost:8000` |
 | `JWT_SECRET` | Segredo compartilhado com o miniserver. Em produção vem do ambiente; no desenvolvimento pode ficar no `.streamlit/secrets.toml` |
 | `CARTO_API_KEY` | Chave dos basemaps da CARTO (ver seção acima) |
+| `PESQUISA_SECRET` | Segredo dos tokens da ferramenta de pesquisadores, com 32 caracteres ou mais e diferente do `JWT_SECRET`. Vazio: ferramenta fechada |
+| `PESQUISA_TOKENS_REVOGADOS` | Identificadores de tokens de pesquisadores revogados, separados por vírgula |
 | `TERRACE_VERSAO` | Versão mostrada na página Sobre. O `publish-docker.sh` grava a tag da imagem na construção; sem a variável, vale o `__version__` de `modules/__init__.py` |
 
 A imagem Docker não inclui o `.streamlit/secrets.toml`. A troca anual dos
